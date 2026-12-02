@@ -2,5 +2,8 @@
   "name": "hardproblem",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test tests/core.test.mjs" }
+  "scripts": {
+    "test": "node --test tests/core.test.mjs"
+  },
+  "homepage": "https://l0d0v1c.github.io/HardProblem/"
 }

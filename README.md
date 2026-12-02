@@ -1,6 +1,12 @@
 # HardProblem
 
+**Site : <https://l0d0v1c.github.io/HardProblem/>**
+
 Page statique (GitHub Pages) qui interroge un panel de modèles frontière via [OpenRouter](https://openrouter.ai), puis confie à un modèle synthétiseur la comparaison de leurs réponses, la relance des modèles sur leurs divergences et la rédaction d'une synthèse.
+
+## Exemple
+
+[*Pourquoi les acides aminés sont-ils tous de même chiralité ?*](examples/homochiralite-acides-amines.md) : export Markdown complet d'un tour réel. Synthétiseur `anthropic/claude-opus-5.5`, panel `anthropic/claude-opus-5.5`, `openai/gpt-5.6-sol`, `~google/gemini-pro-latest`, `x-ai/grok-4.7`, avec recherche web et une relance, pour un coût de 2,82 $. Le synthétiseur a relevé trois divergences, sur le statut de l'hypothèse CISS, l'ordre de grandeur de la violation de parité et les excès L des météorites. Gemini, Claude et Grok ont chacun révisé une position lors des relances.
 
 ## Déroulé d'un tour
 
