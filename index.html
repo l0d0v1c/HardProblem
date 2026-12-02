@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HardProblem — panel de modèles frontière</title>
+<meta name="description" content="Interrogez plusieurs modèles frontière via OpenRouter, faites synthétiser leurs réponses et confronter leurs divergences.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='10' cy='12' r='6' fill='%23c2410c'/><circle cx='22' cy='12' r='6' fill='%231d4ed8'/><circle cx='16' cy='22' r='6' fill='%23047857'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div>
+      <h1>HardProblem</h1>
+      <p class="tag">Un panel de modèles frontière, un synthétiseur qui confronte leurs écarts.</p>
+    </div>
+  </div>
+  <nav class="actions">
+    <button id="btn-new" class="ghost" title="Nouveau dialogue">Nouveau</button>
+    <button id="btn-import" class="ghost" title="Reprendre un dialogue exporté (JSON)">Importer</button>
+    <button id="btn-export-md" class="ghost" title="Exporter le dialogue complet en Markdown">Export .md</button>
+    <button id="btn-export-json" class="ghost" title="Exporter le dialogue complet en JSON (réimportable)">Export .json</button>
+    <button id="btn-settings" class="primary-outline">Réglages</button>
+    <input type="file" id="file-import" accept="application/json,.json" hidden>
+  </nav>
+</header>
+
+<dialog id="settings">
+  <form method="dialog" id="settings-form">
+    <h2>Réglages</h2>
+
+    <fieldset>
+      <legend>Clé OpenRouter</legend>
+      <label class="row">
+        <input type="password" id="api-key" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false">
+        <button type="button" id="toggle-key" class="ghost small">Afficher</button>
+      </label>
+      <label class="check"><input type="checkbox" id="remember-key"> Mémoriser la clé dans ce navigateur (localStorage)</label>
+      <p class="hint">La clé ne quitte votre navigateur que vers <code>openrouter.ai</code>. Sans mémorisation, elle est oubliée à la fermeture de l'onglet. <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Créer une clé</a> — pensez à lui fixer une limite de crédit.</p>
+      <p class="hint" id="key-status"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Modèles</legend>
+      <label>Synthétiseur
+        <input list="models" id="synthesizer" spellcheck="false">
+      </label>
+      <div class="frontier">
+        <span class="label">Panel frontière (2 à 4, laissez vide pour retirer)</span>
+        <input list="models" class="fm" spellcheck="false">
+        <input list="models" class="fm" spellcheck="false">
+        <input list="models" class="fm" spellcheck="false">
+        <input list="models" class="fm" spellcheck="false">
+      </div>
+      <datalist id="models"></datalist>
+      <p class="hint" id="models-status">Chargement du catalogue…</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Outils</legend>
+      <label class="check"><input type="checkbox" id="web-search"> Recherche web (<code>openrouter:web_search</code>)</label>
+      <label class="check"><input type="checkbox" id="sandbox"> Sandbox shell (<code>openrouter:shell</code>, bêta, ~0,0001 $/s, sans accès réseau)</label>
+      <label class="check"><input type="checkbox" id="synth-tools"> Le synthétiseur peut aussi utiliser ces outils</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Confrontation</legend>
+      <label>Tours de relance sur les écarts
+        <select id="rounds"><option value="0">0 (synthèse directe)</option><option value="1">1</option><option value="2">2</option></select>
+      </label>
+      <label>Divergences max. par tour
+        <select id="max-div"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      </label>
+      <label>Effort de raisonnement
+        <select id="effort"><option value="">défaut du modèle</option><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select>
+      </label>
+    </fieldset>
+
+    <details class="advanced">
+      <summary>Avancé</summary>
+      <label>URL de l'API
+        <input id="base-url" spellcheck="false">
+      </label>
+    </details>
+
+    <div class="dialog-actions">
+      <button value="cancel" class="ghost">Fermer</button>
+      <button id="save-settings" value="save" class="primary">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<main id="thread" aria-live="polite">
+  <section id="empty" class="empty">
+    <h2>Comment ça marche</h2>
+    <ol>
+      <li>Entrez votre clé OpenRouter et choisissez un synthétiseur et 2 à 4 modèles frontière dans <b>Réglages</b>.</li>
+      <li>Posez une question : chaque modèle du panel répond indépendamment, avec recherche web ou sandbox s'ils sont activés.</li>
+      <li>Le synthétiseur repère les divergences et interroge les modèles concernés sur chacune.</li>
+      <li>Il rédige une synthèse qui distingue consensus, écarts résolus et incertitudes. Vous pouvez relancer et poursuivre.</li>
+    </ol>
+    <p class="hint">Tout s'exécute dans votre navigateur : aucune donnée ne passe par un serveur tiers autre qu'OpenRouter. Le dialogue est sauvegardé localement et exportable en Markdown ou JSON.</p>
+  </section>
+</main>
+
+<footer class="composer">
+  <form id="ask-form">
+    <textarea id="question" rows="2" placeholder="Posez votre question… (Ctrl/⌘ + Entrée pour envoyer)"></textarea>
+    <div class="composer-side">
+      <span id="panel-summary" class="hint"></span>
+      <button id="btn-stop" type="button" class="ghost" hidden>Arrêter</button>
+      <button id="btn-ask" type="submit" class="primary">Envoyer</button>
+    </div>
+  </form>
+</footer>
+
+<template id="tpl-turn">
+  <article class="turn">
+    <div class="q"></div>
+    <div class="meta-line"></div>
+    <section class="phase panel"><h3>Panel</h3><div class="cards"></div></section>
+    <section class="phase rounds"></section>
+    <section class="phase final"><h3>Synthèse</h3><div class="final-body"></div></section>
+  </article>
+</template>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

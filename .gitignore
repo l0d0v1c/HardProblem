@@ -1,0 +1,12 @@
+.venv/
+models/
+.hf/
+.torch/
+.cache/
+tmp/
+data/
+node_modules/
+*.safetensors
+*.gguf
+*.onnx
+.DS_Store
